@@ -15,8 +15,7 @@
 Sieb    FILL 1001,1,1
 Ergebnis   FILL 1000,0,1
 
-    ALIGN 2
-Primzahlen SPACE 336
+
 
 ;* We need minimal memory setup of InRootSection placed in Code Section 
     AREA  |.text|, CODE, READONLY, ALIGN = 3    
@@ -37,10 +36,24 @@ main
 ;     sieb_liste[i] = 1;                 // Alle Zahlen zunächst als mögliche Primzahlen markieren
 ; }
 
+
+
+;Reg. | Bedeutung
+;-----|-----------
+;R0 | i (aktuelle Zahl)
+;R1 | Obergrenze 1000
+;R2 | j in Schritt 2
+;R3 | Basisadresse Sieb
+;R4 | Hilfsregister in Schritt 2
+;R5 | Wert aus Sieb in Schritt 3
+;R6 | Speicheradresse Ergebnis in Schritt 3
+
+
 ; 0 und 1 aud 0 setzen 
-    mov R0, #0
-    ldr R3, =Sieb
-    strh R0, [R3]  
+
+    mov R0, #0 ; 0 auf 0 setzen
+    ldr R3, =Sieb ; Sieb-Liste laden
+    strh R0, [R3]  ; Sieb[0] und Sieb[1] auf 0 setzen
   
 
 ; 2. SIEBEN
@@ -60,65 +73,42 @@ main
 
 for_2
 
-        ; i = 2 setzen
-        ; Obergrenze 1000 laden
 
-        mov R0, #2
-        ldr R1, =1000
+        mov R0, #2 ; i = 2
+        ldr R1, =1000 ; Obergrenze laden
 
 until_2
 
-        ; i * i berechnen (j = i*i)
-        ; Prüfen, ob i*i > 1000
-        ; Wenn ja, zu enddo_2 springen
-
-        mul R2, R0, R0
-        cmp R2, R1
-        bhi enddo_2
+        mul R2, R0, R0 ; i*i berechnen
+        cmp R2, R1 ; Prüfen, ob i*i > 1000
+        bhi enddo_2 ; wenn ja, zu enddo_2 springen
 
 do_2
 
-        ; Prüfen, ob sieb[i] == 1
-        ; Wenn nein, zu step_2 springen
-
-        ldrb R4, [R3, R0]
+        ldrb R4, [R3, R0] ; sieb[i] laden
 if_1
-        cmp R4, #1
-        bne step_2
+        cmp R4, #1 ;vergleichen, ob sieb[i] == 1
+        bne step_2 ; wenn nein, zu step_2 springen
 
 while_1
 
-        ; Prüfen, ob j <= 1000
-        ; Wenn j > 1000, zu endwhile_1 springen
+        cmp R2, R1 ; Prüfen, ob j <= 1000 
+        bhi endwhile_1 ; wenn j > 1000, zu endwhile_1 springen
 
-        cmp R2, R1
-        bhi endwhile_1
+        mov R4, #0 ; sieb[j] = 0 die Zahl als Nicht-Primzahl markieren
+        strb R4, [R3, R2] ; Vielfaches als Nicht-Primzahl markieren
 
-        ; sieb[j] = 0
-        ; Vielfaches als Nicht-Primzahl markieren
-
-        mov R4, #0
-        strb R4, [R3, R2]
-
-        ; j = j + i
-        ; Zum nächsten Vielfachen gehen
-        ; Zurück zu while_1 springen
-
-        add R2, R2, R0
-        B while_1
+        add R2, R2, R0 ; j = j + i, Zum nächsten Vielfachen gehen
+        B while_1 ; zurück zu while_1 springen
 
 endwhile_1
 
         ; Ende der while Schleife
 
 step_2
-
-        ; i = i + 1
-        ; Zurück zu until_2 springen
-
-        add R0, R0, #1
-        B until_2
-
+        add R0, R0, #1 ; i = i + 1
+        B until_2 ; zurück zu until_2
+ 
 enddo_2
 
         ; Ende der for-Schleife
@@ -139,27 +129,27 @@ enddo_2
 ;     }
 ; }
 
-    ldr R3, =Sieb
-    ldr R6, =Ergebnis
+    ldr R3, =Sieb ; Sieb-Liste laden
+    ldr R6, =Ergebnis ; Ergebnis-Liste laden
 for_3
-       mov R0, #2
-       ldr R1, =1000
+       mov R0, #2 ; i = 2
+       ldr R1, =1000 ; Obergrenze laden
 until_3
 
-      cmp R0, R1
-      mov R4, #1
-      bhi enddo_3
+      cmp R0, R1 ; Prüfen, ob i <= 1000
+      mov R4, #1 ; 1 in R4 laden
+      bhi enddo_3 ; wenn i > 1000, zu enddo_3 springen
 do_3
-        ldrb R5, [R3, R0]
+        ldrb R5, [R3, R0] ; sieb[i] laden
 if_3
-        cmp R5, #1
-        bne step_3
+        cmp R5, #1 ; Prüfen, ob sieb[i] == 1
+        bne step_3 ; wenn nein, zu step_3 springen
 then_3
-        strh R0, [R6],#2
+        strh R0, [R6],#2 ; Primzahl in der Ergebnis-Liste speichern und R6 um 2 erhöhen
 
 step_3
-        add R0, R0, #1
-        B until_3
+        add R0, R0, #1 ; i = i + 1
+        B until_3 ; zurück zu until_3 springen
 
 enddo_3
 
@@ -169,3 +159,4 @@ enddo_3
 
     ALIGN
     END
+
