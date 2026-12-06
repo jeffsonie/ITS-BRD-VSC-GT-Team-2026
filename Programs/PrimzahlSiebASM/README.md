@@ -1,25 +1,41 @@
+Primzahlsieb des Eratosthenes
+
+Beschreibung
+Sieb des Eratosthenes in ARM-Assembler. Findet alle Primzahlen von 2 bis 1000,
+markiert sie in sieb_liste (Index = Zahl, Wert 1 = Primzahl, 0 = keine) und
+speichert sie am Ende in ergebnis_liste ab.
+
 Ablauf
 
-1. Vorbereitung
+Schritt 1 Initialisierung (for_01)
+Alle Einträge auf 1 setzen (erstmal alle als Primzahl annehmen).
+0 und 1 lassen wir aus, da keine Primzahlen.
 
-Die Siebliste hat 1001 Elemente mit jeweils 1 Byte. Die Zahlen 2 bis 1000 bekommen zunächst eine 1. Die Zahlen 0 und 1 bleiben auf 0.
+Schritt 2 Sieb (while_01 / while_02)
+- Äußere Schleife: i läuft ab 2, solange i*i kleiner gleich 1000
+- Ist sieb_liste[i] noch 1, werden alle Vielfachen von i (ab i*i) auf 0 gesetzt
 
-2. Sieben
+Schritt 3 Abspeichern (for_02)
+Sieb von 2 bis 1000 durchgehen. Wo eine 1 steht, ist der Index eine Primzahl
+und wird mit STRH (2 Byte) in ergebnis_liste geschrieben. Offset danach um 2
+erhöhen. Am Ende eine 0 als Endemarkierung.
 
-Wir gehen die Zahlen ab 2 durch. Ist eine Zahl noch mit 1 markiert, streichen wir ihre Vielfachen ab ihrem Quadrat, indem wir dort eine 0 speichern.
+Warum STRH
+1000 passt in 2 Byte, daher STRH statt STR (4 Byte). Das spart Platz. ALIGN vor
+ergebnis_liste, damit das Feld auf gerader Adresse beginnt.
 
-3. Abspeichern
+Register
+ Reg / Bedeutung
+-----/-----------
+  R0 / Basisadresse sieb_liste
+  R1 / i (aktuelle Zahl)
+  R4 / i in Schritt 2, Basisadresse ergebnis_liste in Schritt 3
+  R5 / j in Schritt 2, Offset in Schritt 3
+  R6 / Hilfsregister
 
-Wir gehen die Siebliste erneut durch und speichern alle gefundenen Primzahlen in einer zweiten Liste. Jede Primzahl benötigt 2 Byte.
-Der genaue Ablauf steht als Java-Entwurf.
+Hinweis
+Vergleiche arbeiten im unsigned-Bereich (BHS / BHI), da alle Werte groesser gleich 0 sind.
 
-Speicheraufbau:
-
-Siebliste:
-Index:  0  1  2  3  4  5  6  7  8  9
-Wert:   0  0  1  1  0  1  0  1  0  0
-
-Ergebnisliste:
-Index:  0  1  2  3  4
-Wert:   2  3  5  7  11
-
+Ergebnis prüfen im Watch-Fenster:
+*((uint16_t *)&ergebnis_liste)@200
+Zeigt 2, 3, 5, 7, 11 ... letzte ist 997, insgesamt 168 Primzahlen.
